@@ -1,0 +1,20 @@
+﻿Tellus.Desktop
+
+
+winexe
+C#
+.cs
+C:\Users\otavio.mlopes1\Documents\projeto em C# - Tellus\obj\Debug\net10.0-windows\
+Tellus.Desktop
+none
+false
+TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
+C:\Users\otavio.mlopes1\Documents\projeto em C# - Tellus\App.xaml
+111061914763
+
+39643793028
+206-1840375534
+LoginWindow.xaml;MainWindow.xaml;Styles\AppStyles.xaml;Styles\TellusDark.xaml;Styles\TellusLight.xaml;Views\FeedView.xaml;Views\LoginView.xaml;Views\MeusAcordosView.xaml;Views\MinhasPublicacoesView.xaml;Views\NovaPublicacaoView.xaml;Views\PerfilView.xaml;
+
+False
+

@@ -1,0 +1,10 @@
+{
+  "nome": "Tellus Global",
+  "url_publica": "http://localhost:3407",
+  "porta": 3407,
+  "descricao": "Canal público principal do Tellus",
+  "tipo": "publico",
+  "regiao": "Brasil",
+  "ttl_horas": 168,
+  "max_publicacoes": 10000
+}

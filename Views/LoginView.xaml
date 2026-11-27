@@ -1,0 +1,63 @@
+<UserControl x:Class="Tellus.Desktop.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{DynamicResource MainBgColor}">
+        <Border Style="{DynamicResource CardStyle}"
+                Width="380"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+
+            <StackPanel>
+                <TextBlock Text="🌱 Tellus"
+                           Foreground="{DynamicResource AccentColor}"
+                           FontSize="32"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"/>
+
+                <TextBlock Text="Conectando campo e cidade"
+                           Foreground="{DynamicResource TextSecondaryColor}"
+                           FontSize="14"
+                           HorizontalAlignment="Center"
+                           Margin="0,4,0,28"/>
+
+                <TextBlock Text="CPF ou CNPJ"
+                           Foreground="{DynamicResource TextSecondaryColor}"
+                           FontSize="13"
+                           Margin="0,0,0,6"/>
+                <TextBox x:Name="TxtCpf"
+                         Text="{Binding CpfCnpj, UpdateSourceTrigger=PropertyChanged}"
+                         Margin="0,0,0,16"/>
+
+                <TextBlock Text="PIN (4-6 dígitos)"
+                           Foreground="{DynamicResource TextSecondaryColor}"
+                           FontSize="13"
+                           Margin="0,0,0,6"/>
+                <PasswordBox x:Name="TxtPin"
+                             MaxLength="6"
+                             Margin="0,0,0,16"
+                             PasswordChanged="TxtPin_PasswordChanged"
+                             KeyDown="TxtPin_KeyDown"/>
+
+                <TextBlock Text="{Binding Erro}"
+                           Foreground="{DynamicResource DangerColor}"
+                           FontSize="13"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,12"
+                           Visibility="{Binding TemErro, Converter={StaticResource BoolToVis}}"/>
+
+                <Button Content="Entrar"
+                        Style="{DynamicResource PrimaryButtonStyle}"
+                        Command="{Binding EntrarCommand}"
+                        IsDefault="True"
+                        Margin="0,4,0,0"/>
+
+                <TextBlock Text="Não tem conta? Use o cadastro."
+                           Foreground="{DynamicResource TextSecondaryColor}"
+                           FontSize="12"
+                           HorizontalAlignment="Center"
+                           Margin="0,16,0,0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,154 @@
+<UserControl x:Class="Tellus.Desktop.Views.MeusAcordosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="🤝 Meus Acordos"
+                       Foreground="{DynamicResource TextPrimaryColor}"
+                       FontSize="22" FontWeight="Bold"
+                       VerticalAlignment="Center"/>
+            <Button Content="🔄 Atualizar"
+                    Style="{DynamicResource PrimaryButtonStyle}"
+                    Padding="12,8" FontSize="12"
+                    HorizontalAlignment="Right"
+                    Command="{Binding AtualizarCommand}"/>
+        </Grid>
+
+        <Border Grid.Row="1"
+                Style="{DynamicResource CardStyle}"
+                VerticalAlignment="Top"
+                Visibility="{Binding TemErro, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{Binding Erro}"
+                       Foreground="{DynamicResource DangerColor}"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Carregando}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ListaVazia}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="📭" FontSize="48" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource TextSecondaryColor}"/>
+            <TextBlock Text="Nenhum acordo por enquanto."
+                       Foreground="{DynamicResource TextSecondaryColor}"
+                       FontSize="16" Margin="0,12,0,0" HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer.Style>
+                <Style TargetType="ScrollViewer">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ListaVazia}" Value="False">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ScrollViewer.Style>
+
+            <ItemsControl ItemsSource="{Binding Acordos}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{DynamicResource CardStyle}" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding StatusLabel}"
+                                                   Foreground="{DynamicResource AccentColor}"
+                                                   FontSize="12" FontWeight="Bold"
+                                                   Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding PublicacaoTipo}"
+                                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                                   FontSize="12"
+                                                   TextDecorations="None"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="{Binding PublicacaoTitulo}"
+                                               Foreground="{DynamicResource TextPrimaryColor}"
+                                               FontSize="17" FontWeight="Bold"
+                                               Margin="0,4,0,0"/>
+
+                                    <TextBlock Foreground="{DynamicResource TextSecondaryColor}"
+                                               FontSize="12"
+                                               Margin="0,6,0,0">
+                                        <Run Text="📍"/>
+                                        <Run Text="{Binding PublicacaoCidade, Mode=OneWay}"/>
+                                    </TextBlock>
+
+                                    <TextBlock Text="{Binding Mensagem}"
+                                               Foreground="{DynamicResource TextSecondaryColor}"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               FontStyle="Italic"
+                                               Margin="0,6,0,0"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            MinWidth="160">
+                                    <TextBlock Text="{Binding ValorFmt}"
+                                               Foreground="{DynamicResource AccentColor}"
+                                               FontSize="15" FontWeight="Bold"
+                                               HorizontalAlignment="Right"/>
+
+                                    <StackPanel Orientation="Horizontal"
+                                                HorizontalAlignment="Right"
+                                                Margin="0,8,0,0">
+                                        <!-- Status: proposto + recebido = aceitar/recusar -->
+                                        <Button Content="✅ Aceitar"
+                                                Style="{DynamicResource PrimaryButtonStyle}"
+                                                Padding="10,6" FontSize="11" Margin="0,0,4,0"
+                                                Command="{Binding DataContext.AceitarCommand,
+                                                          RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                Visibility="{Binding Recebido, Converter={StaticResource BoolToVis}}"/>
+
+                                        <Button Content="❌ Recusar"
+                                                Style="{DynamicResource PrimaryButtonStyle}"
+                                                Padding="10,6" FontSize="11"
+                                                Command="{Binding DataContext.RecusarCommand,
+                                                          RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                Visibility="{Binding Recebido, Converter={StaticResource BoolToVis}}"/>
+
+                                        <!-- Concluído -->
+                                        <Button Content="✔️ Concluir"
+                                                Style="{DynamicResource PrimaryButtonStyle}"
+                                                Padding="10,6" FontSize="11"
+                                                Command="{Binding DataContext.ConcluirCommand,
+                                                          RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

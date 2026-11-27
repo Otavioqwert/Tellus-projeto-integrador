@@ -1,0 +1,18 @@
+{
+  "canais": [
+    {
+      "id": "local",
+      "nome": "Tellus Local",
+      "url": "http://127.0.0.1:3407",
+      "tipo": "publico",
+      "descricao": "Canal local para testes",
+      "ativo": true,
+      "ultima_sync": null,
+      "online": false,
+      "total_publicacoes": 0,
+      "total_peers": 0,
+      "tipo_label": "\uD83C\uDF0E P\u00FAblico",
+      "status_label": "\u26AB Offline"
+    }
+  ]
+}
