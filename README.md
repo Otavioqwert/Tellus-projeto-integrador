@@ -64,6 +64,7 @@ Tellus implementa um modelo **local-first** com sincronização federada para co
 │   │           Services Layer             │               │
 │   │  AuthService    CanalService         │               │
 │   │  SyncService    CacheService         │               │
+│   │  SettingsService                     │               │
 │   │  DbService (bridge to Node.js)       │               │
 │   └──────┬───────────────────────────────┘               │
 └──────────┼──────────────────────────────────────────────┘
@@ -291,6 +292,7 @@ projeto em C# - Tellus/
 │   ├── CanalService.cs              # Comunicação HTTP com canais
 │   ├── SyncService.cs               # Publicação/descoberta
 │   ├── CacheService.cs              # Cache local
+│   ├── SettingsService.cs           # Preferências visuais locais
 │   └── Session.cs                   # Estado de sessão
 │
 ├── ViewModels/                      # MVVM
@@ -300,7 +302,8 @@ projeto em C# - Tellus/
 │   ├── NovaPublicacaoViewModel.cs
 │   ├── MinhasPublicacoesViewModel.cs
 │   ├── MeusAcordosViewModel.cs
-│   └── PerfilViewModel.cs
+│   ├── PerfilViewModel.cs
+│   └── ConfiguracoesViewModel.cs
 │
 ├── Views/                           # XAML das telas
 │   ├── LoginView.xaml
@@ -308,7 +311,8 @@ projeto em C# - Tellus/
 │   ├── NovaPublicacaoView.xaml
 │   ├── MinhasPublicacoesView.xaml
 │   ├── MeusAcordosView.xaml
-│   └── PerfilView.xaml
+│   ├── PerfilView.xaml
+│   └── ConfiguracoesView.xaml / .cs
 │
 ├── Infrastructure/                  # Helpers
 │   ├── ViewModelBase.cs
@@ -546,6 +550,25 @@ Lista de canais configurados no aplicativo, localizado em `bin/Debug/net10.0-win
   ]
 }
 ```
+
+### Preferências visuais do aplicativo
+
+O Tellus permite personalizar a aparência da interface pela tela de configurações:
+
+- **Tema claro e escuro:** alternância entre os dois modos de aparência.
+- **Cores de destaque:** seleção entre 10 opções de cores, aplicadas aos elementos de destaque da interface.
+- **Indicação da cor selecionada:** contorno visual que acompanha a opção de cor atualmente escolhida.
+- **Pré-visualização:** visualização da personalização antes de continuar usando o aplicativo.
+- **Transição de tema:** animação suave durante a troca entre os temas, para tornar a mudança visual menos brusca.
+- **Restaurar padrão:** opção para retornar às configurações visuais originais do aplicativo.
+
+As preferências são salvas localmente pelo `SettingsService`, no arquivo:
+
+```text
+%LocalAppData%\Tellus\configuracoes.json
+```
+
+Dessa forma, as escolhas de tema e cor permanecem salvas entre as execuções do aplicativo. Esse arquivo é específico do computador e não deve ser compartilhado pelo Git.
 
 ### Variáveis de Ambiente
 

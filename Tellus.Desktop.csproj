@@ -1,35 +1,35 @@
-<Project Sdk="Microsoft.NET.Sdk">
+    <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <UseWPF>true</UseWPF>
-    <RootNamespace>Tellus.Desktop</RootNamespace>
-    <AssemblyName>Tellus.Desktop</AssemblyName>
-  </PropertyGroup>
+      <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <UseWPF>true</UseWPF>
+        <RootNamespace>Tellus.Desktop</RootNamespace>
+        <AssemblyName>Tellus.Desktop</AssemblyName>
+      </PropertyGroup>
 
-  <!-- Exclui obj/ e bin/ explicitamente (workaround WPF) -->
-  <ItemGroup>
-    <Compile Remove="obj\**" />
-    <Compile Remove="bin\**" />
-    <Page Remove="obj\**" />
-    <Page Remove="bin\**" />
-    <ApplicationDefinition Remove="obj\**" />
-    <ApplicationDefinition Remove="bin\**" />
-    <None Remove="obj\**" />
-    <None Remove="bin\**" />
-  </ItemGroup>
+      <!-- Exclui obj/ e bin/ explicitamente (workaround WPF) -->
+      <ItemGroup>
+        <Compile Remove="obj\**" />
+        <Compile Remove="bin\**" />
+        <Page Remove="obj\**" />
+        <Page Remove="bin\**" />
+        <ApplicationDefinition Remove="obj\**" />
+        <ApplicationDefinition Remove="bin\**" />
+        <None Remove="obj\**" />
+        <None Remove="bin\**" />
+      </ItemGroup>
 
-  <ItemGroup>
-    <None Update="Data\*.js"           CopyToOutputDirectory="PreserveNewest"/>
-    <None Update="Data\*.sql"          CopyToOutputDirectory="PreserveNewest"/>
-    <None Update="Data\package.json"   CopyToOutputDirectory="PreserveNewest"/>
-    <None Update="Data\package-lock.json"
-          Condition="Exists('Data\package-lock.json')"
-          CopyToOutputDirectory="PreserveNewest"/>
-    <None Update="Data\tellus.db"      CopyToOutputDirectory="PreserveNewest"/>
-  </ItemGroup>
+      <ItemGroup>
+        <None Update="Data\*.js"           CopyToOutputDirectory="PreserveNewest"/>
+        <None Update="Data\*.sql"          CopyToOutputDirectory="PreserveNewest"/>
+        <None Update="Data\package.json"   CopyToOutputDirectory="PreserveNewest"/>
+        <None Update="Data\package-lock.json"
+              Condition="Exists('Data\package-lock.json')"
+              CopyToOutputDirectory="PreserveNewest"/>
+        <None Update="Data\tellus.db"      CopyToOutputDirectory="PreserveNewest"/>
+      </ItemGroup>
 
-</Project>
+    </Project>

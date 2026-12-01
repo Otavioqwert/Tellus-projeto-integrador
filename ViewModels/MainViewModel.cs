@@ -1,3 +1,4 @@
+
 using System.Windows;
 using System.Windows.Input;
 using Tellus.Desktop.Infrastructure;
@@ -40,7 +41,7 @@ public class MainViewModel : ViewModelBase
     public bool NaoOcupado => !Ocupado;
 
     public string NomeUsuario => Session.UsuarioAtual?.Nome ?? "";
-    public bool EhUser     => Session.UsuarioAtual?.EhUser ?? false;
+    public bool EhUser => Session.UsuarioAtual?.EhUser ?? false;
     public bool EhVendedor => Session.UsuarioAtual?.EhVendedor ?? false;
 
     public ICommand NavigateCommand { get; }
@@ -52,12 +53,12 @@ public class MainViewModel : ViewModelBase
 
     public MainViewModel()
     {
-        NavigateCommand    = new RelayCommand(ExecutarNavegacao);
-        AtualizarCommand   = new RelayCommand(async _ => await ExecutarAtualizacaoAsync(), _ => NaoOcupado);
-        ExportarCommand    = new RelayCommand(async _ => await ExecutarExportacaoAsync(), _ => NaoOcupado);
-        ImportarCommand    = new RelayCommand(async _ => await ExecutarImportacaoAsync(), _ => NaoOcupado);
+        NavigateCommand = new RelayCommand(ExecutarNavegacao);
+        AtualizarCommand = new RelayCommand(async _ => await ExecutarAtualizacaoAsync(), _ => NaoOcupado);
+        ExportarCommand = new RelayCommand(async _ => await ExecutarExportacaoAsync(), _ => NaoOcupado);
+        ImportarCommand = new RelayCommand(async _ => await ExecutarImportacaoAsync(), _ => NaoOcupado);
         SincronizarCommand = new RelayCommand(async _ => await ExecutarSincronizacaoAsync(), _ => NaoOcupado);
-        LogoutCommand      = new RelayCommand(_ => ExecutarLogout());
+        LogoutCommand = new RelayCommand(_ => ExecutarLogout());
 
         Navegar("Feed");
     }
@@ -72,22 +73,24 @@ public class MainViewModel : ViewModelBase
     {
         CurrentViewModel = destino switch
         {
-            "Perfil"            => new PerfilViewModel(),
-            "Feed"              => new FeedViewModel(),
+            "Perfil" => new PerfilViewModel(),
+            "Feed" => new FeedViewModel(),
             "MinhasPublicacoes" => new MinhasPublicacoesViewModel(),
-            "NovaPublicacao"    => new NovaPublicacaoViewModel(),
-            "MeusAcordos"       => new MeusAcordosViewModel(),
-            _                   => new PlaceholderViewModel(destino)
+            "NovaPublicacao" => new NovaPublicacaoViewModel(),
+            "MeusAcordos" => new MeusAcordosViewModel(),
+            "Configuracoes" => new ConfiguracoesViewModel(),
+            _ => new PlaceholderViewModel(destino)
         };
 
         TituloAtual = destino switch
         {
-            "Feed"              => "📋 Feed",
+            "Feed" => "📋 Feed",
             "MinhasPublicacoes" => "📦 Minhas Publicações",
-            "NovaPublicacao"    => "➕ Nova Publicação",
-            "MeusAcordos"       => "🤝 Meus Acordos",
-            "Perfil"            => "👤 Perfil",
-            _                   => destino
+            "NovaPublicacao" => "➕ Nova Publicação",
+            "MeusAcordos" => "🤝 Meus Acordos",
+            "Perfil" => "👤 Perfil",
+            "Configuracoes" => "⚙️ Configurações",
+            _ => destino
         };
     }
 
@@ -111,7 +114,7 @@ public class MainViewModel : ViewModelBase
     }
 
     // ---------------------------------------------------------
-    // 📡 SINCRONIZAR — publica todas as publicações pendentes no canal
+    // SINCRONIZAR — publica todas as publicações pendentes no canal
     // ---------------------------------------------------------
     private async Task ExecutarSincronizacaoAsync()
     {
