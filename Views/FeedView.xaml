@@ -1,0 +1,181 @@
+<UserControl x:Class="Tellus.Desktop.Views.FeedView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="📋 Feed"
+                       Foreground="{DynamicResource TextPrimaryColor}"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding ContagemTexto}"
+                       Foreground="{DynamicResource TextSecondaryColor}"
+                       FontSize="13"
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- Filtros -->
+        <Grid Grid.Row="1" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox Grid.Column="0"
+                     Text="{Binding Filtro, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,8,0"
+                     Padding="10,8"/>
+
+            <Button Grid.Column="1" Content="Todos"
+                    Style="{DynamicResource PrimaryButtonStyle}"
+                    Padding="12,8" FontSize="12" Margin="0,0,4,0"
+                    Command="{Binding FiltroTodosCommand}"/>
+
+            <Button Grid.Column="2" Content="🔎 Ordens"
+                    Style="{DynamicResource PrimaryButtonStyle}"
+                    Padding="12,8" FontSize="12" Margin="0,0,4,0"
+                    Command="{Binding FiltroOrdensCommand}"/>
+
+            <Button Grid.Column="3" Content="🛠️ Serviços"
+                    Style="{DynamicResource PrimaryButtonStyle}"
+                    Padding="12,8" FontSize="12" Margin="0,0,8,0"
+                    Command="{Binding FiltroServicosCommand}"/>
+
+            <Button Grid.Column="4" Content="🔄"
+                    Style="{DynamicResource PrimaryButtonStyle}"
+                    Padding="12,8" FontSize="12"
+                    Command="{Binding AtualizarCommand}"/>
+        </Grid>
+
+        <!-- Erro -->
+        <Border Grid.Row="2"
+                Style="{DynamicResource CardStyle}"
+                VerticalAlignment="Top"
+                Visibility="{Binding TemErro, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{Binding Erro}"
+                       Foreground="{DynamicResource DangerColor}"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Estado vazio / carregando -->
+        <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Carregando}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ListaVazia}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="🌾" FontSize="48" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource TextSecondaryColor}"/>
+            <TextBlock Text="Nenhuma publicação encontrada."
+                       Foreground="{DynamicResource TextSecondaryColor}"
+                       FontSize="16" Margin="0,12,0,0" HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Lista -->
+        <ScrollViewer Grid.Row="2"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer.Style>
+                <Style TargetType="ScrollViewer">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ListaVazia}" Value="False">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ScrollViewer.Style>
+
+            <ItemsControl ItemsSource="{Binding Publicacoes}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{DynamicResource CardStyle}" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding TipoLabel}"
+                                                   Foreground="{DynamicResource AccentColor}"
+                                                   FontSize="12" FontWeight="Bold"
+                                                   Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding CategoriaInfo}"
+                                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                                   FontSize="12"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="{Binding Titulo}"
+                                               Foreground="{DynamicResource TextPrimaryColor}"
+                                               FontSize="17" FontWeight="Bold"
+                                               Margin="0,4,0,0"/>
+
+                                    <TextBlock Text="{Binding Descricao}"
+                                               Foreground="{DynamicResource TextSecondaryColor}"
+                                               FontSize="13"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0"
+                                               MaxHeight="40"/>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <TextBlock Text="{Binding LocalInfo}"
+                                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                                   FontSize="11" Margin="0,0,12,0"/>
+                                        <TextBlock Text="{Binding CriadorInfo}"
+                                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                                   FontSize="11"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            MinWidth="140">
+                                    <TextBlock Text="{Binding PrecoFmt}"
+                                               Foreground="{DynamicResource AccentColor}"
+                                               FontSize="16" FontWeight="Bold"
+                                               HorizontalAlignment="Right"/>
+                                    <TextBlock Text="{Binding PrazoFmt}"
+                                               Foreground="{DynamicResource TextSecondaryColor}"
+                                               FontSize="11"
+                                               HorizontalAlignment="Right"
+                                               Margin="0,2,0,0"/>
+
+                                    <Button Content="🤝 Propor"
+                                            Style="{DynamicResource PrimaryButtonStyle}"
+                                            Padding="12,6" FontSize="12"
+                                            Margin="0,8,0,0"
+                                            Command="{Binding DataContext.ProporCommand,
+                                                      RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
