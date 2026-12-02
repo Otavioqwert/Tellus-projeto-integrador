@@ -1,3 +1,4 @@
+
 -- ============================================================
 -- USUÁRIOS
 -- ============================================================
@@ -12,6 +13,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   cidade TEXT NOT NULL,
   cep TEXT NOT NULL,
   bio TEXT,
+  foto_perfil TEXT,
   media_avaliacao REAL DEFAULT 0,
   total_avaliacoes INTEGER DEFAULT 0,
   verificado INTEGER DEFAULT 0,
@@ -127,7 +129,7 @@ CREATE TABLE IF NOT EXISTS denuncias (
 );
 
 -- ============================================================
--- LOG ENCADEADO (tamper-evidente, cifrado por usuário)
+-- LOG ENCADEADO
 -- ============================================================
 CREATE TABLE IF NOT EXISTS log_entries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -144,7 +146,7 @@ CREATE TABLE IF NOT EXISTS log_entries (
 );
 
 -- ============================================================
--- CACHE DE PUBLICAÇÕES (redundância P2P)
+-- CACHE DE PUBLICAÇÕES
 -- ============================================================
 CREATE TABLE IF NOT EXISTS cache_publicacoes (
   hash TEXT PRIMARY KEY,
@@ -160,10 +162,10 @@ CREATE TABLE IF NOT EXISTS cache_publicacoes (
 );
 
 CREATE INDEX IF NOT EXISTS idx_cache_expira ON cache_publicacoes(expira_em);
-CREATE INDEX IF NOT EXISTS idx_cache_autor  ON cache_publicacoes(autor_id);
+CREATE INDEX IF NOT EXISTS idx_cache_autor ON cache_publicacoes(autor_id);
 
 -- ============================================================
--- PEERS CONHECIDOS (para descoberta P2P)
+-- PEERS CONHECIDOS
 -- ============================================================
 CREATE TABLE IF NOT EXISTS peers_conhecidos (
   peer_id TEXT PRIMARY KEY,
@@ -197,17 +199,17 @@ CREATE TRIGGER IF NOT EXISTS trg_denuncias_updated
 -- ÍNDICES
 -- ============================================================
 CREATE INDEX IF NOT EXISTS idx_publicacoes_tipo_status ON publicacoes(tipo, status);
-CREATE INDEX IF NOT EXISTS idx_publicacoes_criador     ON publicacoes(criador_id);
-CREATE INDEX IF NOT EXISTS idx_publicacoes_categoria   ON publicacoes(categoria_id);
-CREATE INDEX IF NOT EXISTS idx_publicacoes_cidade      ON publicacoes(cidade);
-CREATE INDEX IF NOT EXISTS idx_publicacoes_hash        ON publicacoes(hash_sync);
-CREATE INDEX IF NOT EXISTS idx_acordos_publicacao      ON acordos(publicacao_id);
-CREATE INDEX IF NOT EXISTS idx_acordos_proponente      ON acordos(proponente_id);
-CREATE INDEX IF NOT EXISTS idx_acordos_status          ON acordos(status);
-CREATE INDEX IF NOT EXISTS idx_avaliacoes_avaliado     ON avaliacoes(avaliado_id);
-CREATE INDEX IF NOT EXISTS idx_historico_entidade      ON historico_status(entidade, entidade_id);
-CREATE INDEX IF NOT EXISTS idx_denuncias_alvo          ON denuncias(alvo_tipo, alvo_id);
-CREATE INDEX IF NOT EXISTS idx_denuncias_status        ON denuncias(status);
+CREATE INDEX IF NOT EXISTS idx_publicacoes_criador ON publicacoes(criador_id);
+CREATE INDEX IF NOT EXISTS idx_publicacoes_categoria ON publicacoes(categoria_id);
+CREATE INDEX IF NOT EXISTS idx_publicacoes_cidade ON publicacoes(cidade);
+CREATE INDEX IF NOT EXISTS idx_publicacoes_hash ON publicacoes(hash_sync);
+CREATE INDEX IF NOT EXISTS idx_acordos_publicacao ON acordos(publicacao_id);
+CREATE INDEX IF NOT EXISTS idx_acordos_proponente ON acordos(proponente_id);
+CREATE INDEX IF NOT EXISTS idx_acordos_status ON acordos(status);
+CREATE INDEX IF NOT EXISTS idx_avaliacoes_avaliado ON avaliacoes(avaliado_id);
+CREATE INDEX IF NOT EXISTS idx_historico_entidade ON historico_status(entidade, entidade_id);
+CREATE INDEX IF NOT EXISTS idx_denuncias_alvo ON denuncias(alvo_tipo, alvo_id);
+CREATE INDEX IF NOT EXISTS idx_denuncias_status ON denuncias(status);
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_acordo_ativo_publicacao
   ON acordos(publicacao_id)
@@ -217,14 +219,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_acordo_ativo_publicacao
 -- SEMENTES
 -- ============================================================
 INSERT OR IGNORE INTO categorias (nome, slug, icone, ordem) VALUES
-  ('Elétrica',   'eletrica',   '⚡', 10),
+  ('Elétrica', 'eletrica', '⚡', 10),
   ('Hidráulica', 'hidraulica', '🚿', 20),
-  ('Pintura',    'pintura',    '🎨', 30),
-  ('Montagem',   'montagem',   '🔧', 40),
-  ('Limpeza',    'limpeza',    '🧹', 50),
-  ('Frete',      'frete',      '🚚', 60),
+  ('Pintura', 'pintura', '🎨', 30),
+  ('Montagem', 'montagem', '🔧', 40),
+  ('Limpeza', 'limpeza', '🧹', 50),
+  ('Frete', 'frete', '🚚', 60),
   ('Jardinagem', 'jardinagem', '🌿', 70),
-  ('Reforma',    'reforma',    '🏗️', 80),
+  ('Reforma', 'reforma', '🏗️', 80),
   ('Tecnologia', 'tecnologia', '💻', 90),
-  ('Aulas',      'aulas',      '📚', 100),
-  ('Outros',     'outros',     '📦', 999);
+  ('Aulas', 'aulas', '📚', 100),
+  ('Outros', 'outros', '📦', 999);

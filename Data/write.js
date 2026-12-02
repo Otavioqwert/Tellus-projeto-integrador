@@ -1,3 +1,4 @@
+
 // Data/write.js
 const fs = require("fs");
 const path = require("path");
@@ -26,10 +27,11 @@ const TABELAS_PERMITIDAS = [
 // =========================================================
 function lerJsonSemBom(caminho) {
   let texto = fs.readFileSync(caminho, "utf8");
-  // Remove BOM (U+FEFF) se estiver no início
+
   if (texto.length > 0 && texto.charCodeAt(0) === 0xFEFF) {
     texto = texto.slice(1);
   }
+
   return JSON.parse(texto);
 }
 
@@ -55,15 +57,20 @@ function setupChaveLog(db, usuarioId, pin) {
 
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv("aes-256-gcm", chaveDerivada, iv);
+
   const enc = Buffer.concat([
     cipher.update(chaveLog.toString("hex"), "utf8"),
     cipher.final()
   ]);
+
   const tag = cipher.getAuthTag();
   const chaveEnc = Buffer.concat([iv, tag, enc]).toString("base64");
 
-  db.prepare(`UPDATE usuarios SET log_salt = ?, log_key_enc = ? WHERE id = ?`)
-    .run(salt, chaveEnc, usuarioId);
+  db.prepare(`
+    UPDATE usuarios
+    SET log_salt = ?, log_key_enc = ?
+    WHERE id = ?
+  `).run(salt, chaveEnc, usuarioId);
 }
 
 function hashPublicacao(dados) {
@@ -76,7 +83,11 @@ function hashPublicacao(dados) {
     dados.preco_sugerido ?? "",
     new Date().toISOString()
   ].join("|");
-  return crypto.createHash("sha256").update(chave).digest("hex").slice(0, 32);
+
+  return crypto.createHash("sha256")
+    .update(chave)
+    .digest("hex")
+    .slice(0, 32);
 }
 
 // =========================================================
@@ -84,32 +95,65 @@ function hashPublicacao(dados) {
 // =========================================================
 function abrirBanco() {
   const db = new Database(DB_PATH);
+
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
-  if (fs.existsSync(SCHEMA_PATH))
+
+  if (fs.existsSync(SCHEMA_PATH)) {
     db.exec(fs.readFileSync(SCHEMA_PATH, "utf8"));
+  }
+
+  // Migração: adiciona foto_perfil em bancos antigos.
+  const colunasUsuarios = db.prepare(
+    "PRAGMA table_info(usuarios)"
+  ).all();
+
+  const possuiFotoPerfil = colunasUsuarios.some(
+    coluna => coluna.name === "foto_perfil"
+  );
+
+  if (!possuiFotoPerfil) {
+    db.exec("ALTER TABLE usuarios ADD COLUMN foto_perfil TEXT");
+  }
+
   return db;
 }
 
 function validarTabela(nome) {
-  if (!TABELAS_PERMITIDAS.includes(nome))
+  if (!TABELAS_PERMITIDAS.includes(nome)) {
     throw new Error(`Tabela '${nome}' não permitida.`);
+  }
 }
 
 function montarSet(dados) {
-  const chaves = Object.keys(dados).filter(k => !k.startsWith("__"));
-  if (chaves.length === 0)
+  const chaves = Object.keys(dados).filter(
+    k => !k.startsWith("__")
+  );
+
+  if (chaves.length === 0) {
     throw new Error("Payload sem campos em 'dados'.");
+  }
+
   return chaves.map(k => `"${k}" = @${k}`).join(", ");
 }
 
 function montarWhere(where) {
   const chaves = Object.keys(where);
-  if (chaves.length === 0)
+
+  if (chaves.length === 0) {
     throw new Error("Payload sem 'where'.");
-  const sql = chaves.map(k => `"${k}" = @__w_${k}`).join(" AND ");
+  }
+
+  const sql = chaves.map(
+    k => `"${k}" = @__w_${k}`
+  ).join(" AND ");
+
   const params = {};
-  for (const k of chaves) params[`__w_${k}`] = where[k];
+
+  for (const k of chaves) {
+    params[`__w_${k}`] = where[k];
+  }
+
   return { sql, params };
 }
 
@@ -131,12 +175,17 @@ function insert(db, tabela, dados) {
     }
   }
 
-  const chaves = Object.keys(dados).filter(k => !k.startsWith("__"));
-  if (chaves.length === 0)
+  const chaves = Object.keys(dados).filter(
+    k => !k.startsWith("__")
+  );
+
+  if (chaves.length === 0) {
     throw new Error("Payload sem campos para inserir.");
+  }
 
   const cols = chaves.map(k => `"${k}"`).join(", ");
   const vals = chaves.map(k => `@${k}`).join(", ");
+
   const sql = `INSERT INTO "${tabela}" (${cols}) VALUES (${vals})`;
 
   const info = db.prepare(sql).run(dados);
@@ -154,6 +203,7 @@ function insert(db, tabela, dados) {
 
 function update(db, tabela, dados, where) {
   let pinNovo = null;
+
   if (tabela === "usuarios" && dados.pin && !dados.pin_hash) {
     pinNovo = String(dados.pin);
     dados.pin_hash = bcrypt.hashSync(pinNovo, 10);
@@ -170,6 +220,7 @@ function update(db, tabela, dados, where) {
 
     if (atual && atual.status !== dados.status) {
       const autorId = dados.__autor_id ?? null;
+
       db.prepare(`
         INSERT INTO historico_status
           (entidade, entidade_id, status_anterior, status_novo, autor_id)
@@ -200,6 +251,7 @@ function update(db, tabela, dados, where) {
 
 function remove(db, tabela, where) {
   const w = montarWhere(where);
+
   const info = db.prepare(
     `DELETE FROM "${tabela}" WHERE ${w.sql}`
   ).run(w.params);
@@ -214,32 +266,37 @@ function remove(db, tabela, where) {
 // ENTRY
 // =========================================================
 function main() {
-  if (!fs.existsSync(PAYLOAD_PATH))
+  if (!fs.existsSync(PAYLOAD_PATH)) {
     throw new Error("Arquivo payload.json não encontrado.");
+  }
 
-  // ← AQUI: leitura tolerante a BOM
   const payload = lerJsonSemBom(PAYLOAD_PATH);
   const { tabela, acao, dados = {}, where = {} } = payload;
 
   validarTabela(tabela);
 
   const db = abrirBanco();
+
   try {
     let resultado;
 
-    if (acao === "insert")
+    if (acao === "insert") {
       resultado = insert(db, tabela, dados);
-    else if (acao === "update")
+    } else if (acao === "update") {
       resultado = update(db, tabela, dados, where);
-    else if (acao === "delete")
+    } else if (acao === "delete") {
       resultado = remove(db, tabela, where);
-    else
+    } else {
       throw new Error(`Ação '${acao}' não suportada.`);
+    }
 
     process.stdout.write(JSON.stringify(resultado));
   } finally {
     db.close();
-    if (fs.existsSync(PAYLOAD_PATH)) fs.unlinkSync(PAYLOAD_PATH);
+
+    if (fs.existsSync(PAYLOAD_PATH)) {
+      fs.unlinkSync(PAYLOAD_PATH);
+    }
   }
 }
 
