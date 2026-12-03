@@ -28,3 +28,20 @@ configuracoes.json
 # Logs e arquivos temporários
 *.log
 *.tmp
+
+# Bancos SQLite locais (gerados pelo instalar.bat / canal.js)
+Data/*.db
+Data/*.sqlite
+
+# Arquivos temporarios de payload consumidos por write.js / cache.js
+Data/payload.json
+Data/cache-payload.json
+
+# Dump gerado por "node read.js" (pode conter dados de usuarios)
+Data/tellus-reverso.json
+
+# Sistema operacional / editores
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
