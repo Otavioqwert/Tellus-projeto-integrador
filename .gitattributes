@@ -1,0 +1,11 @@
+# Normaliza finais de linha
+* text=auto
+
+# Scripts do Windows precisam de CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Arquivos binarios
+*.db binary
+*.png binary
+*.ico binary
