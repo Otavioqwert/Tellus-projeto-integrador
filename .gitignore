@@ -1,18 +1,30 @@
-﻿.vs/
+﻿
+# Visual Studio
+.vs/
 *.user
 *.suo
 
+# Arquivos de compilação do .NET
 **/bin/
 **/obj/
+
+# Dependências Node.js
 **/node_modules/
 
+# Arquivos gerados pelo SQLite
+Data/build/
 *.db-shm
 *.db-wal
 
+# Banco de dados local (NÃO enviar ao GitHub)
+Data/tellus.db
+
+# Configurações e dados sensíveis
 .env
 .env.*
 !.env.example
 configuracoes.json
 
+# Logs e arquivos temporários
 *.log
 *.tmp
