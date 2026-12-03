@@ -1,0 +1,190 @@
+    <Window x:Class="Tellus.Desktop.MainWindow"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:vm="clr-namespace:Tellus.Desktop.ViewModels"
+            xmlns:views="clr-namespace:Tellus.Desktop.Views"
+            Title="Tellus" Height="680" Width="1050"
+            MinHeight="560" MinWidth="900"
+            Background="{DynamicResource MainBgColor}"
+            WindowStartupLocation="CenterScreen">
+
+        <Window.DataContext>
+            <vm:MainViewModel/>
+        </Window.DataContext>
+
+        <Window.Resources>
+            <!-- Mapa ViewModel → View -->
+            <DataTemplate DataType="{x:Type vm:PerfilViewModel}">
+                <views:PerfilView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:ConfiguracoesViewModel}">
+                <views:ConfiguracoesView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:FeedViewModel}">
+                <views:FeedView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:MinhasPublicacoesViewModel}">
+                <views:MinhasPublicacoesView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:NovaPublicacaoViewModel}">
+                <views:NovaPublicacaoView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:MeusAcordosViewModel}">
+                <views:MeusAcordosView/>
+            </DataTemplate>
+
+            <!-- Placeholder para telas que ainda não existem -->
+            <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="🚧"
+                               FontSize="48"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryColor}"/>
+                    <TextBlock Text="{Binding Mensagem}"
+                               Foreground="{DynamicResource TextSecondaryColor}"
+                               FontSize="16"
+                               Margin="0,16,0,0"/>
+                </StackPanel>
+            </DataTemplate>
+        </Window.Resources>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ============================== -->
+            <!-- SIDEBAR                        -->
+            <!-- ============================== -->
+            <Border Grid.Column="0" Background="{DynamicResource SidebarColor}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Logo -->
+                    <StackPanel Grid.Row="0" Margin="20,30,20,30" Orientation="Horizontal">
+                        <TextBlock Text="🌱"
+                                   FontSize="26"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"/>
+                        <TextBlock Text="Tellus"
+                                   Foreground="{DynamicResource TextPrimaryColor}"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Navegação -->
+                    <StackPanel Grid.Row="1">
+                        <Button Content="📋  Feed"
+                                Style="{DynamicResource SidebarButtonStyle}"
+                                Command="{Binding NavigateCommand}"
+                                CommandParameter="Feed"/>
+
+                        <Button Content="📦  Minhas Publicações"
+                                Style="{DynamicResource SidebarButtonStyle}"
+                                Command="{Binding NavigateCommand}"
+                                CommandParameter="MinhasPublicacoes"/>
+
+                        <Button Content="➕  Nova Publicação"
+                                Style="{DynamicResource SidebarButtonStyle}"
+                                Command="{Binding NavigateCommand}"
+                                CommandParameter="NovaPublicacao"/>
+
+                        <Button Content="🤝  Meus Acordos"
+                                Style="{DynamicResource SidebarButtonStyle}"
+                                Command="{Binding NavigateCommand}"
+                                CommandParameter="MeusAcordos"/>
+
+                        <Button Content="👤  Perfil"
+                                Style="{DynamicResource SidebarButtonStyle}"
+                                Command="{Binding NavigateCommand}"
+                                CommandParameter="Perfil"/>
+
+                        <Button Content="⚙️  Configurações"
+                                Style="{DynamicResource SidebarButtonStyle}"
+                                Command="{Binding NavigateCommand}"
+                                CommandParameter="Configuracoes"/>
+                    </StackPanel>
+
+                    <!-- Sair -->
+                    <StackPanel Grid.Row="2" Margin="20,0,20,20">
+                        <Button Content="🚪  Sair"
+                                Style="{DynamicResource SidebarButtonStyle}"
+                                Command="{Binding LogoutCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ============================== -->
+            <!-- ÁREA PRINCIPAL                 -->
+            <!-- ============================== -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="60"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- TOP BAR -->
+                <Border Grid.Row="0" Background="{DynamicResource SidebarColor}">
+                    <Grid Margin="20,0">
+                        <TextBlock Text="{Binding TituloAtual}"
+                                   Foreground="{DynamicResource TextPrimaryColor}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center">
+
+                            <TextBlock Text="{Binding NomeUsuario}"
+                                       Foreground="{DynamicResource TextSecondaryColor}"
+                                       FontSize="13"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,16,0"/>
+
+                            <Button Content="📡 Sincronizar"
+                                    Style="{DynamicResource PrimaryButtonStyle}"
+                                    Padding="10,6"
+                                    FontSize="12"
+                                    Margin="0,0,8,0"
+                                    Command="{Binding SincronizarCommand}"/>
+
+                            <Button Content="📤 Exportar"
+                                    Style="{DynamicResource PrimaryButtonStyle}"
+                                    Padding="10,6"
+                                    FontSize="12"
+                                    Margin="0,0,8,0"
+                                    Command="{Binding ExportarCommand}"/>
+
+                            <Button Content="📥 Importar"
+                                    Style="{DynamicResource PrimaryButtonStyle}"
+                                    Padding="10,6"
+                                    FontSize="12"
+                                    Margin="0,0,8,0"
+                                    Command="{Binding ImportarCommand}"/>
+
+                            <Button Content="🔄 Atualizar"
+                                    Style="{DynamicResource PrimaryButtonStyle}"
+                                    Padding="10,6"
+                                    FontSize="12"
+                                    Command="{Binding AtualizarCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- CONTEÚDO -->
+                <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}"/>
+            </Grid>
+        </Grid>
+    </Window>

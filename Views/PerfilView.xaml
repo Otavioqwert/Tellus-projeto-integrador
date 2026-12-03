@@ -1,0 +1,227 @@
+<UserControl x:Class="Tellus.Desktop.Views.PerfilView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+
+        <Grid Margin="30">
+            <StackPanel>
+
+                <!-- CABEÇALHO -->
+                <StackPanel Margin="0,0,0,24">
+                    <TextBlock Text="Meu Perfil"
+                               Foreground="{DynamicResource TextPrimaryColor}"
+                               FontSize="28"
+                               FontWeight="Bold"/>
+
+                    <TextBlock Text="Gerencie suas informações e sua conta."
+                               Foreground="{DynamicResource TextSecondaryColor}"
+                               FontSize="13"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <!-- CARTÃO PRINCIPAL -->
+                <Border Style="{DynamicResource CardStyle}"
+                        MaxWidth="850"
+                        HorizontalAlignment="Stretch"
+                        Margin="0,0,0,18">
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- AVATAR -->
+                        <StackPanel Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,24,0">
+
+                            <Border Width="104"
+                                    Height="104"
+                                    CornerRadius="52"
+                                    Background="{DynamicResource AccentColor}"
+                                    HorizontalAlignment="Center">
+
+                                <TextBlock Text="{Binding Iniciais}"
+                                           Foreground="White"
+                                           FontSize="32"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+
+                            <Button Content="Alterar foto"
+                                    Margin="0,12,0,0"
+                                    Padding="12,7"
+                                    HorizontalAlignment="Center"
+                                    IsEnabled="False"
+                                    Opacity="0.65"/>
+                        </StackPanel>
+
+                        <!-- INFORMAÇÕES PRINCIPAIS -->
+                        <StackPanel Grid.Column="1"
+                                    VerticalAlignment="Center">
+
+                            <TextBlock Text="{Binding Nome}"
+                                       Foreground="{DynamicResource TextPrimaryColor}"
+                                       FontSize="23"
+                                       FontWeight="Bold"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock Text="{Binding PapelLabel}"
+                                       Foreground="{DynamicResource AccentColor}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Margin="0,6,0,0"/>
+
+                            <TextBlock Text="{Binding Email}"
+                                       Foreground="{DynamicResource TextSecondaryColor}"
+                                       FontSize="13"
+                                       Margin="0,8,0,0"/>
+
+                            <TextBlock Text="{Binding Status}"
+                                       Foreground="{DynamicResource TextSecondaryColor}"
+                                       FontSize="12"
+                                       Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- INFORMAÇÕES PESSOAIS -->
+                <Border Style="{DynamicResource CardStyle}"
+                        MaxWidth="850"
+                        HorizontalAlignment="Stretch"
+                        Margin="0,0,0,18">
+
+                    <StackPanel>
+                        <TextBlock Text="Informações pessoais"
+                                   Foreground="{DynamicResource TextPrimaryColor}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,20"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0"
+                                        Grid.Column="0"
+                                        Margin="0,0,16,18">
+                                <TextBlock Text="Nome completo"
+                                           Foreground="{DynamicResource TextSecondaryColor}"
+                                           FontSize="12"/>
+                                <TextBlock Text="{Binding Nome}"
+                                           Foreground="{DynamicResource TextPrimaryColor}"
+                                           FontSize="15"
+                                           Margin="0,5,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="0"
+                                        Grid.Column="1"
+                                        Margin="0,0,0,18">
+                                <TextBlock Text="CPF/CNPJ"
+                                           Foreground="{DynamicResource TextSecondaryColor}"
+                                           FontSize="12"/>
+                                <TextBlock Text="{Binding CpfCnpj}"
+                                           Foreground="{DynamicResource TextPrimaryColor}"
+                                           FontSize="15"
+                                           Margin="0,5,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1"
+                                        Grid.Column="0"
+                                        Margin="0,0,16,18">
+                                <TextBlock Text="Telefone"
+                                           Foreground="{DynamicResource TextSecondaryColor}"
+                                           FontSize="12"/>
+                                <TextBlock Text="{Binding Telefone}"
+                                           Foreground="{DynamicResource TextPrimaryColor}"
+                                           FontSize="15"
+                                           Margin="0,5,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1"
+                                        Grid.Column="1"
+                                        Margin="0,0,0,18">
+                                <TextBlock Text="E-mail"
+                                           Foreground="{DynamicResource TextSecondaryColor}"
+                                           FontSize="12"/>
+                                <TextBlock Text="{Binding Email}"
+                                           Foreground="{DynamicResource TextPrimaryColor}"
+                                           FontSize="15"
+                                           Margin="0,5,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2"
+                                        Grid.Column="0"
+                                        Margin="0,0,16,0">
+                                <TextBlock Text="Cidade"
+                                           Foreground="{DynamicResource TextSecondaryColor}"
+                                           FontSize="12"/>
+                                <TextBlock Text="{Binding Cidade}"
+                                           Foreground="{DynamicResource TextPrimaryColor}"
+                                           FontSize="15"
+                                           Margin="0,5,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2"
+                                        Grid.Column="1">
+                                <TextBlock Text="CEP"
+                                           Foreground="{DynamicResource TextSecondaryColor}"
+                                           FontSize="12"/>
+                                <TextBlock Text="{Binding Cep}"
+                                           Foreground="{DynamicResource TextPrimaryColor}"
+                                           FontSize="15"
+                                           Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- CONTA E REPUTAÇÃO -->
+                <Border Style="{DynamicResource CardStyle}"
+                        MaxWidth="850"
+                        HorizontalAlignment="Stretch">
+
+                    <StackPanel>
+                        <TextBlock Text="Conta e reputação"
+                                   Foreground="{DynamicResource TextPrimaryColor}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,18"/>
+
+                        <TextBlock Text="Avaliações recebidas"
+                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                   FontSize="12"/>
+
+                        <TextBlock Text="{Binding ReputacaoFmt}"
+                                   Foreground="{DynamicResource TextPrimaryColor}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Margin="0,5,0,18"/>
+
+                        <TextBlock Text="Situação da conta"
+                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                   FontSize="12"/>
+
+                        <TextBlock Text="{Binding Status}"
+                                   Foreground="{DynamicResource TextPrimaryColor}"
+                                   FontSize="15"
+                                   Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
