@@ -17,7 +17,7 @@ public sealed class CanalService
 
     private readonly string _dataDir;
     private readonly string _canaisPath;
-    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(5) };
+    private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(5) };
 
     public CanalService()
     {
@@ -49,7 +49,7 @@ public sealed class CanalService
                         Url = "http://127.0.0.1:3407",
                         Tipo = "publico",
                         Descricao = "Canal local para testes",
-                        Ativo = true
+                        Ativo = false
                     }
                 }
             };

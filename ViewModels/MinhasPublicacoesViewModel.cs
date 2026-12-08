@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
 using Tellus.Desktop.Infrastructure;
@@ -10,13 +9,6 @@ namespace Tellus.Desktop.ViewModels;
 
 public class MinhasPublicacoesViewModel : ViewModelBase, IAtualizavel
 {
-    private static readonly JsonSerializerOptions _json = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        PropertyNameCaseInsensitive = true,
-        Converters = { new JsonIntBoolConverter() }
-    };
-
     private readonly DbService _db = new();
     private bool _carregando;
     private string _erro = "";
@@ -26,7 +18,11 @@ public class MinhasPublicacoesViewModel : ViewModelBase, IAtualizavel
     public bool Carregando
     {
         get => _carregando;
-        set => SetProperty(ref _carregando, value);
+        set
+        {
+            if (SetProperty(ref _carregando, value))
+                CommandManager.InvalidateRequerySuggested();
+        }
     }
 
     public string Erro
@@ -47,29 +43,22 @@ public class MinhasPublicacoesViewModel : ViewModelBase, IAtualizavel
 
     public MinhasPublicacoesViewModel()
     {
-        AtualizarCommand = new RelayCommand(async _ => await CarregarAsync());
-        CancelarCommand  = new RelayCommand(async p => await CancelarAsync(p as Publicacao));
+        AtualizarCommand = new RelayCommand(async _ => await CarregarAsync(), _ => !Carregando);
+        CancelarCommand  = new RelayCommand(async p => await CancelarAsync(p as Publicacao), p => !Carregando && p is Publicacao pub && pub.PodeCancelar);
         _ = CarregarAsync();
     }
 
     public async Task CarregarAsync()
     {
+        if (Carregando) return;
         Carregando = true;
         Erro = "";
         try
         {
             var userId = Session.UsuarioAtual!.Id;
-            var saida = await _db.LerTabelaJsonAsync($"--minhas-publicacoes {userId}");
-
+            var itens = await _db.ListarMinhasPublicacoesAsync(userId);
             Publicacoes.Clear();
-            if (saida.RootElement.TryGetProperty("publicacoes", out var arr))
-            {
-                foreach (var el in arr.EnumerateArray())
-                {
-                    var p = JsonSerializer.Deserialize<Publicacao>(el.GetRawText(), _json);
-                    if (p is not null) Publicacoes.Add(p);
-                }
-            }
+            foreach (var p in itens) Publicacoes.Add(p);
         }
         catch (Exception ex)
         {
@@ -86,7 +75,7 @@ public class MinhasPublicacoesViewModel : ViewModelBase, IAtualizavel
 
     private async Task CancelarAsync(Publicacao? p)
     {
-        if (p is null) return;
+        if (p is null || Session.UsuarioAtual is null) return;
 
         var r = MessageBox.Show(
             $"Cancelar \"{p.Titulo}\"?",
@@ -97,15 +86,7 @@ public class MinhasPublicacoesViewModel : ViewModelBase, IAtualizavel
 
         try
         {
-            await _db.EscreverAsync(
-                "publicacoes", "update",
-                new Dictionary<string, object?>
-                {
-                    ["status"] = "cancelada",
-                    ["__autor_id"] = Session.UsuarioAtual!.Id
-                },
-                new Dictionary<string, object?> { ["id"] = p.Id });
-
+            await _db.CancelarPublicacaoAsync(p.Id, Session.UsuarioAtual.Id);
             await CarregarAsync();
         }
         catch (Exception ex)

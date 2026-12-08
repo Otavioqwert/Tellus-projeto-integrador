@@ -25,6 +25,11 @@ public sealed class Acordo
     public bool Enviado  => Direcao == "enviado";
     public bool Recebido => Direcao == "recebido";
 
+    public bool PodeAceitar  => Recebido && Status == "proposto";
+    public bool PodeRecusar  => Recebido && Status == "proposto";
+    public bool PodeConcluir => Status is "aceito" or "em_andamento";
+    public bool PodeCancelar => (Enviado && Status == "proposto") || Status is "aceito" or "em_andamento";
+
     public string ValorFmt => ValorProposto.HasValue
         ? $"R$ {ValorProposto.Value:0.00}"
         : "A combinar";

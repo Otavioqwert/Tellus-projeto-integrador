@@ -14,6 +14,7 @@ public class LoginViewModel : ViewModelBase
     private bool _carregando;
 
     public event EventHandler? LoginSucesso;
+    public event EventHandler? IrParaCadastro;
 
     public string CpfCnpj
     {
@@ -52,10 +53,12 @@ public class LoginViewModel : ViewModelBase
     public bool PodeEntrar => !Carregando;
 
     public ICommand EntrarCommand { get; }
+    public ICommand IrParaCadastroCommand { get; }
 
     public LoginViewModel()
     {
         EntrarCommand = new RelayCommand(async _ => await ExecutarLoginAsync(), _ => PodeEntrar);
+        IrParaCadastroCommand = new RelayCommand(_ => IrParaCadastro?.Invoke(this, EventArgs.Empty), _ => PodeEntrar);
     }
 
     private async Task ExecutarLoginAsync()
@@ -89,6 +92,7 @@ public class LoginViewModel : ViewModelBase
         finally
         {
             Carregando = false;
+            CommandManager.InvalidateRequerySuggested();
         }
     }
 }

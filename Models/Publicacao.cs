@@ -34,10 +34,14 @@ public sealed class Publicacao
 
     public int? TotalPropostas { get; set; }
     public int? TemContratacao { get; set; }
+    public int JaPropos { get; set; }
 
     // ---- propriedades de bind ----
 
     public bool EhOrdem => Tipo == "ordem";
+    public bool PodePropor => JaPropos == 0;
+    public bool JaProposto => JaPropos > 0;
+    public bool PodeCancelar => Status is "aberta" or "em_negociacao";
     public bool EhServico => Tipo == "servico";
 
     public string TipoLabel => EhOrdem ? "🔎 Ordem" : "🛠️ Serviço";

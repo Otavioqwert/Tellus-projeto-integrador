@@ -125,23 +125,32 @@
                                                 Command="{Binding DataContext.AceitarCommand,
                                                           RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                 CommandParameter="{Binding}"
-                                                Visibility="{Binding Recebido, Converter={StaticResource BoolToVis}}"/>
+                                                Visibility="{Binding PodeAceitar, Converter={StaticResource BoolToVis}}"/>
 
                                         <Button Content="❌ Recusar"
                                                 Style="{DynamicResource PrimaryButtonStyle}"
-                                                Padding="10,6" FontSize="11"
+                                                Padding="10,6" FontSize="11" Margin="0,0,4,0"
                                                 Command="{Binding DataContext.RecusarCommand,
                                                           RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                 CommandParameter="{Binding}"
-                                                Visibility="{Binding Recebido, Converter={StaticResource BoolToVis}}"/>
+                                                Visibility="{Binding PodeRecusar, Converter={StaticResource BoolToVis}}"/>
 
-                                        <!-- Concluído -->
+                                        <!-- Aceito / em andamento = concluir ou cancelar -->
                                         <Button Content="✔️ Concluir"
                                                 Style="{DynamicResource PrimaryButtonStyle}"
-                                                Padding="10,6" FontSize="11"
+                                                Padding="10,6" FontSize="11" Margin="0,0,4,0"
                                                 Command="{Binding DataContext.ConcluirCommand,
                                                           RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding}"/>
+                                                CommandParameter="{Binding}"
+                                                Visibility="{Binding PodeConcluir, Converter={StaticResource BoolToVis}}"/>
+
+                                        <Button Content="🚫 Cancelar"
+                                                Style="{DynamicResource PrimaryButtonStyle}"
+                                                Padding="10,6" FontSize="11"
+                                                Command="{Binding DataContext.CancelarCommand,
+                                                          RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                Visibility="{Binding PodeCancelar, Converter={StaticResource BoolToVis}}"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Grid>

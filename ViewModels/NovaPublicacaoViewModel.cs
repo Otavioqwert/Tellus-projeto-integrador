@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
 using Tellus.Desktop.Infrastructure;
@@ -10,13 +9,6 @@ namespace Tellus.Desktop.ViewModels;
 
 public class NovaPublicacaoViewModel : ViewModelBase
 {
-    private static readonly JsonSerializerOptions _json = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        PropertyNameCaseInsensitive = true,
-        Converters = { new JsonIntBoolConverter() }
-    };
-
     private readonly DbService _db = new();
     private readonly CanalService _canalSvc = new();
     private readonly SyncService _sync = new();
@@ -143,17 +135,9 @@ public class NovaPublicacaoViewModel : ViewModelBase
     {
         try
         {
-            var saida = await _db.LerTabelaJsonAsync("--categorias");
-
+            var cats = await _db.ListarCategoriasAsync();
             Categorias.Clear();
-            if (saida.RootElement.TryGetProperty("categorias", out var arr))
-            {
-                foreach (var el in arr.EnumerateArray())
-                {
-                    var c = JsonSerializer.Deserialize<Categoria>(el.GetRawText(), _json);
-                    if (c is not null) Categorias.Add(c);
-                }
-            }
+            foreach (var c in cats) Categorias.Add(c);
         }
         catch (Exception ex)
         {
@@ -195,36 +179,28 @@ public class NovaPublicacaoViewModel : ViewModelBase
             }
         }
 
-        var dados = new Dictionary<string, object?>
-        {
-            ["criador_id"]     = Session.UsuarioAtual!.Id,
-            ["tipo"]           = Tipo,
-            ["titulo"]         = Titulo.Trim(),
-            ["descricao"]      = Descricao.Trim(),
-            ["categoria_id"]   = CategoriaSelecionada?.Id,
-            ["cidade"]         = Cidade.Trim(),
-            ["cep"]            = string.IsNullOrWhiteSpace(Cep) ? null : new string(Cep.Where(char.IsDigit).ToArray()),
-            ["prazo"]          = Prazo?.ToString("yyyy-MM-dd"),
-            ["preco_sugerido"] = preco,
-            ["status"]         = "aberta"
-        };
+        var cepLimpo = string.IsNullOrWhiteSpace(Cep) ? null : new string(Cep.Where(char.IsDigit).ToArray());
 
         Salvando = true;
         try
         {
-            // 1. Salva local
-            var r = await _db.EscreverAsync("publicacoes", "insert", dados);
-            if (!r.Ok || r.Id is null)
-            {
-                Erro = "Não foi possível publicar.";
-                return;
-            }
+            // 1. Salva no MySQL (WAMP)
+            var novoId = await _db.CriarPublicacaoAsync(
+                Session.UsuarioAtual!.Id,
+                Tipo,
+                Titulo.Trim(),
+                Descricao.Trim(),
+                CategoriaSelecionada?.Id,
+                Cidade.Trim(),
+                cepLimpo,
+                Prazo,
+                preco);
 
-            // 2. Publica no canal padrão (best-effort)
-            var canalInfo = await PublicarNoCanalAsync(r.Id.Value);
+            // 2. Publica no canal padrão apenas se houver algum canal ativo
+            var canalInfo = await PublicarNoCanalAsync(novoId);
 
             MessageBox.Show(
-                $"Publicação criada (ID {r.Id}).{canalInfo}",
+                $"Publicação criada (ID {novoId}).{canalInfo}",
                 "Tellus",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -252,9 +228,14 @@ public class NovaPublicacaoViewModel : ViewModelBase
         {
             var canal = _canalSvc.LerCanais().FirstOrDefault(c => c.Ativo);
             if (canal is null)
-                return "\n\n⚠️ Nenhum canal ativo — ficou só local.";
+                return "";
 
-            var r = await _sync.PublicarAsync(canal.Url, publicacaoId);
+            var pendentes = await _db.ListarPendentesSyncAsync(Session.UsuarioAtual!.Id);
+            var item = pendentes.FirstOrDefault(x => x.Id == publicacaoId);
+            if (item is null)
+                return "\n\n⚠️ Publicação salva, mas não encontrada para envio ao canal.";
+
+            var r = await _sync.PublicarItemAsync(canal.Url, item);
 
             return r.Ok
                 ? $"\n\n🌐 Publicado no canal \"{canal.Nome}\"."

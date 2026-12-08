@@ -52,11 +52,15 @@
                         IsDefault="True"
                         Margin="0,4,0,0"/>
 
-                <TextBlock Text="Não tem conta? Use o cadastro."
-                           Foreground="{DynamicResource TextSecondaryColor}"
-                           FontSize="12"
-                           HorizontalAlignment="Center"
-                           Margin="0,16,0,0"/>
+                <Button Content="Não tem conta? Criar conta"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="{DynamicResource AccentColor}"
+                        FontSize="12"
+                        Cursor="Hand"
+                        HorizontalAlignment="Center"
+                        Margin="0,14,0,0"
+                        Command="{Binding IrParaCadastroCommand}"/>
             </StackPanel>
         </Border>
     </Grid>

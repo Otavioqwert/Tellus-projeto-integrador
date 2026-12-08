@@ -71,16 +71,24 @@ public class MainViewModel : ViewModelBase
 
     private void Navegar(string destino)
     {
-        CurrentViewModel = destino switch
+        if (destino == "NovaPublicacao")
         {
-            "Perfil" => new PerfilViewModel(),
-            "Feed" => new FeedViewModel(),
-            "MinhasPublicacoes" => new MinhasPublicacoesViewModel(),
-            "NovaPublicacao" => new NovaPublicacaoViewModel(),
-            "MeusAcordos" => new MeusAcordosViewModel(),
-            "Configuracoes" => new ConfiguracoesViewModel(),
-            _ => new PlaceholderViewModel(destino)
-        };
+            var novaVm = new NovaPublicacaoViewModel();
+            novaVm.Publicado += (_, _) => Navegar("MinhasPublicacoes");
+            CurrentViewModel = novaVm;
+        }
+        else
+        {
+            CurrentViewModel = destino switch
+            {
+                "Perfil" => new PerfilViewModel(),
+                "Feed" => new FeedViewModel(),
+                "MinhasPublicacoes" => new MinhasPublicacoesViewModel(),
+                "MeusAcordos" => new MeusAcordosViewModel(),
+                "Configuracoes" => new ConfiguracoesViewModel(),
+                _ => new PlaceholderViewModel(destino)
+            };
+        }
 
         TituloAtual = destino switch
         {
@@ -99,7 +107,6 @@ public class MainViewModel : ViewModelBase
         Ocupado = true;
         try
         {
-            await _db.AtualizarAplicacaoAsync();
             if (CurrentViewModel is IAtualizavel at) at.Atualizar();
 
             MessageBox.Show("Dados atualizados com sucesso.", "Tellus",
@@ -196,38 +203,14 @@ public class MainViewModel : ViewModelBase
         finally { Ocupado = false; }
     }
 
-    private async Task ExecutarImportacaoAsync()
+    private Task ExecutarImportacaoAsync()
     {
-        var dlg = new Microsoft.Win32.OpenFileDialog
-        {
-            Filter = "JSON (*.json)|*.json",
-            FileName = "tellus-export.json"
-        };
-        if (dlg.ShowDialog() != true) return;
-
-        Ocupado = true;
-        try
-        {
-            var r = await _db.ImportarAsync(dlg.FileName);
-
-            var linhas = r.Tabelas
-                .Select(kv => $"{kv.Key}:  +{kv.Value.Inseridos}  ~{kv.Value.Atualizados}  ={kv.Value.Ignorados}")
-                .ToArray();
-
-            MessageBox.Show(
-                $"Importado de: {r.Origem}\n\n" +
-                $"(+ inseridos, ~ atualizados, = ignorados)\n\n" +
-                string.Join("\n", linhas),
-                "Importar", MessageBoxButton.OK, MessageBoxImage.Information);
-
-            if (CurrentViewModel is IAtualizavel at) at.Atualizar();
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Falha na importação:\n\n{ex.Message}", "Importar",
-                MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-        finally { Ocupado = false; }
+        MessageBox.Show(
+            "No modo WAMP/MySQL, utilize o phpMyAdmin ou mysqldump para importar backups SQL com segurança de chaves estrangeiras.",
+            "Importar",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+        return Task.CompletedTask;
     }
 
     private void ExecutarLogout()

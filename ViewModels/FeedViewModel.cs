@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
-using System.Text.Json;
+using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using Tellus.Desktop.Infrastructure;
 using Tellus.Desktop.Models;
 using Tellus.Desktop.Services;
@@ -10,18 +12,11 @@ namespace Tellus.Desktop.ViewModels;
 
 public class FeedViewModel : ViewModelBase, IAtualizavel
 {
-    private static readonly JsonSerializerOptions _json = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        PropertyNameCaseInsensitive = true,
-        Converters = { new JsonIntBoolConverter() }
-    };
-
     private readonly DbService _db = new();
 
     private List<Publicacao> _todas = new();
     private string _filtro = "";
-    private string _tipoFiltro = "";     // "" = todos | "ordem" | "servico"
+    private string _tipoFiltro = "";
     private bool _carregando;
     private string _erro = "";
 
@@ -48,7 +43,11 @@ public class FeedViewModel : ViewModelBase, IAtualizavel
     public bool Carregando
     {
         get => _carregando;
-        set => SetProperty(ref _carregando, value);
+        set
+        {
+            if (SetProperty(ref _carregando, value))
+                CommandManager.InvalidateRequerySuggested();
+        }
     }
 
     public string Erro
@@ -76,38 +75,25 @@ public class FeedViewModel : ViewModelBase, IAtualizavel
 
     public FeedViewModel()
     {
-        AtualizarCommand       = new RelayCommand(async _ => await CarregarAsync());
-        FiltroTodosCommand     = new RelayCommand(_ => TipoFiltro = "");
-        FiltroOrdensCommand    = new RelayCommand(_ => TipoFiltro = "ordem");
-        FiltroServicosCommand  = new RelayCommand(_ => TipoFiltro = "servico");
-        ProporCommand          = new RelayCommand(async p => await ProporAsync(p as Publicacao));
+        AtualizarCommand      = new RelayCommand(async _ => await CarregarAsync(), _ => !Carregando);
+        FiltroTodosCommand    = new RelayCommand(_ => TipoFiltro = "", _ => !Carregando);
+        FiltroOrdensCommand   = new RelayCommand(_ => TipoFiltro = "ordem", _ => !Carregando);
+        FiltroServicosCommand = new RelayCommand(_ => TipoFiltro = "servico", _ => !Carregando);
+        ProporCommand         = new RelayCommand(async p => await ProporAsync(p as Publicacao), p => !Carregando && p is Publicacao pub && pub.PodePropor);
 
         _ = CarregarAsync();
     }
 
     public async Task CarregarAsync()
     {
+        if (Carregando) return;
         Carregando = true;
         Erro = "";
         try
         {
             var userId = Session.UsuarioAtual?.Id ?? 0;
-var tipo = string.IsNullOrWhiteSpace(TipoFiltro) ? "-" : TipoFiltro;
-var args = $"--feed {tipo} - {userId}";
-
-            var saida = await _db.LerTabelaJsonAsync(args);
-
-            var lista = new List<Publicacao>();
-            if (saida.RootElement.TryGetProperty("publicacoes", out var arr))
-            {
-                foreach (var el in arr.EnumerateArray())
-                {
-                    var p = JsonSerializer.Deserialize<Publicacao>(el.GetRawText(), _json);
-                    if (p is not null) lista.Add(p);
-                }
-            }
-
-            _todas = lista;
+            var tipo = string.IsNullOrWhiteSpace(TipoFiltro) ? null : TipoFiltro;
+            _todas = await _db.ListarFeedAsync(tipo, userId);
             AplicarFiltro();
         }
         catch (Exception ex)
@@ -131,7 +117,6 @@ var args = $"--feed {tipo} - {userId}";
         Publicacoes.Clear();
         foreach (var p in _todas)
         {
-            // Não mostra as minhas
             if (p.CriadorId == meuId) continue;
 
             if (termo.Length == 0 ||
@@ -149,37 +134,19 @@ var args = $"--feed {tipo} - {userId}";
 
     private async Task ProporAsync(Publicacao? p)
     {
-        if (p is null) return;
-
-        var mensagem = Microsoft.VisualBasic.Interaction.InputBox(
-            "Mensagem (opcional):",
-            $"Propor em: {p.Titulo}",
-            "");
-
-        // InputBox cancela com string vazia — vamos aceitar vazio como "sem mensagem"
-        var dados = new Dictionary<string, object?>
+        if (p is null || Session.UsuarioAtual is null) return;
+        if (!p.PodePropor)
         {
-            ["publicacao_id"] = p.Id,
-            ["proponente_id"] = Session.UsuarioAtual!.Id,
-            ["valor_proposto"] = p.PrecoSugerido,
-            ["mensagem"] = string.IsNullOrWhiteSpace(mensagem) ? null : mensagem.Trim(),
-            ["status"] = "proposto"
-        };
+            Erro = "Você já enviou uma proposta para esta publicação.";
+            return;
+        }
+
+        var (confirmado, valor, mensagem) = AbrirDialogoProposta(p);
+        if (!confirmado) return;
 
         try
         {
-            var r = await _db.EscreverAsync("acordos", "insert", dados);
-            if (!r.Ok)
-            {
-                Erro = "Não foi possível registrar a proposta.";
-                return;
-            }
-
-            // Publicação vai pra em_negociacao
-            await _db.EscreverAsync(
-                "publicacoes", "update",
-                new Dictionary<string, object?> { ["status"] = "em_negociacao", ["__autor_id"] = Session.UsuarioAtual!.Id },
-                new Dictionary<string, object?> { ["id"] = p.Id });
+            await _db.ProporAcordoAsync(p.Id, Session.UsuarioAtual.Id, valor, mensagem);
 
             MessageBox.Show(
                 "🤝 Proposta enviada!",
@@ -191,13 +158,86 @@ var args = $"--feed {tipo} - {userId}";
         }
         catch (Exception ex)
         {
-            // Se UNIQUE(publicacao_id, proponente_id) bater, cai aqui
-            if (ex.Message.Contains("UNIQUE", StringComparison.OrdinalIgnoreCase))
+            if (ex.Message.Contains("Duplicate entry", StringComparison.OrdinalIgnoreCase) ||
+                ex.Message.Contains("UNIQUE", StringComparison.OrdinalIgnoreCase))
             {
                 Erro = "Você já propôs nesta publicação.";
                 return;
             }
             Erro = $"Falha: {ex.Message}";
         }
+    }
+
+    private static (bool confirmado, decimal? valor, string? mensagem) AbrirDialogoProposta(Publicacao p)
+    {
+        var bg = Application.Current.TryFindResource("MainBgColor") as Brush ?? Brushes.Black;
+        var fg = Application.Current.TryFindResource("TextPrimaryColor") as Brush ?? Brushes.White;
+        var fgSec = Application.Current.TryFindResource("TextSecondaryColor") as Brush ?? Brushes.Gray;
+        var primaryStyle = Application.Current.TryFindResource("PrimaryButtonStyle") as Style;
+        var secondaryStyle = Application.Current.TryFindResource("SecondaryButtonStyle") as Style;
+
+        var win = new Window
+        {
+            Title = $"Propor em: {p.Titulo}",
+            Width = 430,
+            Height = 305,
+            ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = Application.Current.MainWindow,
+            Background = bg,
+            Foreground = fg
+        };
+
+        var painel = new StackPanel { Margin = new Thickness(18) };
+        painel.Children.Add(new TextBlock { Text = "Valor proposto (R$, opcional):", Foreground = fgSec, FontSize = 12, Margin = new Thickness(0, 0, 0, 4) });
+        var txtValor = new TextBox
+        {
+            Text = p.PrecoSugerido.HasValue ? p.PrecoSugerido.Value.ToString("0.00", CultureInfo.GetCultureInfo("pt-BR")) : "",
+            Margin = new Thickness(0, 0, 0, 12),
+            Padding = new Thickness(8, 6, 8, 6)
+        };
+        painel.Children.Add(txtValor);
+
+        painel.Children.Add(new TextBlock { Text = "Mensagem (opcional):", Foreground = fgSec, FontSize = 12, Margin = new Thickness(0, 0, 0, 4) });
+        var txtMsg = new TextBox
+        {
+            AcceptsReturn = true,
+            TextWrapping = TextWrapping.Wrap,
+            Height = 76,
+            Margin = new Thickness(0, 0, 0, 14),
+            Padding = new Thickness(8, 6, 8, 6)
+        };
+        painel.Children.Add(txtMsg);
+
+        var botoes = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        var btnCancelar = new Button { Content = "Cancelar", Style = secondaryStyle, Margin = new Thickness(0, 0, 8, 0), IsCancel = true };
+        var btnEnviar = new Button { Content = "Enviar proposta", Style = primaryStyle, IsDefault = true };
+        botoes.Children.Add(btnCancelar);
+        botoes.Children.Add(btnEnviar);
+        painel.Children.Add(botoes);
+
+        win.Content = painel;
+
+        decimal? valorFinal = null;
+        btnEnviar.Click += (_, _) =>
+        {
+            var bruto = txtValor.Text.Replace("R$", "").Replace(".", "").Replace(",", ".").Trim();
+            if (!string.IsNullOrWhiteSpace(bruto))
+            {
+                if (!decimal.TryParse(bruto, NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed) || parsed < 0)
+                {
+                    MessageBox.Show("Valor inválido.", "Tellus", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                valorFinal = parsed;
+            }
+            win.DialogResult = true;
+            win.Close();
+        };
+
+        var ok = win.ShowDialog() == true;
+        return ok
+            ? (true, valorFinal, string.IsNullOrWhiteSpace(txtMsg.Text) ? null : txtMsg.Text.Trim())
+            : (false, null, null);
     }
 }

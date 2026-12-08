@@ -60,8 +60,16 @@ public class PerfilViewModel : ViewModelBase, IAtualizavel
         }
     }
 
-    public void Atualizar()
+    public void Atualizar() => _ = AtualizarAsync();
+
+    public async Task AtualizarAsync()
     {
+        if (Session.UsuarioAtual is not null)
+        {
+            var atualizado = await new DbService().ObterUsuarioPorIdAsync(Session.UsuarioAtual.Id);
+            if (atualizado is not null)
+                Session.Iniciar(atualizado, Session.LogKey);
+        }
         OnPropertyChanged(nameof(Nome));
         OnPropertyChanged(nameof(CpfCnpj));
         OnPropertyChanged(nameof(Papel));
