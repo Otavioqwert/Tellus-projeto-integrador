@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RollForward>LatestMajor</RollForward>
+    <NoWarn>$(NoWarn);NU1902</NoWarn>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Tellus.Desktop</RootNamespace>
+    <AssemblyName>Tellus.Desktop</AssemblyName>
+  </PropertyGroup>
+
+  <!-- Exclui obj/ e bin/ explicitamente (workaround WPF) -->
+  <ItemGroup>
+    <Compile Remove="obj\**" />
+    <Compile Remove="bin\**" />
+    <Page Remove="obj\**" />
+    <Page Remove="bin\**" />
+    <ApplicationDefinition Remove="obj\**" />
+    <ApplicationDefinition Remove="bin\**" />
+    <None Remove="obj\**" />
+    <None Remove="bin\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <PackageReference Include="MySqlConnector" Version="2.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Data\*.sql"           CopyToOutputDirectory="PreserveNewest"/>
+    <None Update="Data\canais.json"     Condition="Exists('Data\canais.json')" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+
+</Project>

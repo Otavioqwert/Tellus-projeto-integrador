@@ -1,0 +1,136 @@
+<UserControl x:Class="Tellus.Desktop.Views.CadastroView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource MainBgColor}">
+        <Border Style="{DynamicResource CardStyle}"
+                Width="420"
+                Margin="0,18,0,18"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+
+            <StackPanel>
+                <TextBlock Text="🌱 Criar conta"
+                           Foreground="{DynamicResource AccentColor}"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"/>
+
+                <TextBlock Text="Validação mínima (18+) com hash + salt"
+                           Foreground="{DynamicResource TextSecondaryColor}"
+                           FontSize="12"
+                           HorizontalAlignment="Center"
+                           Margin="0,4,0,16"/>
+
+                <TextBlock Text="CPF ou CNPJ" Foreground="{DynamicResource TextSecondaryColor}" FontSize="12" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding CpfCnpj, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Data de nascimento (dd/MM/aaaa)" Foreground="{DynamicResource TextSecondaryColor}" FontSize="12" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding DataNascimento, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Content="Validar"
+                            Style="{DynamicResource SecondaryButtonStyle}"
+                            VerticalAlignment="Bottom"
+                            Command="{Binding ValidarCommand}"/>
+                </Grid>
+
+                <TextBlock Text="Nome completo" Foreground="{DynamicResource TextSecondaryColor}" FontSize="12" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                <TextBlock Text="{Binding StatusValidacao}"
+                           Foreground="{DynamicResource AccentColor}"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,10"
+                           Visibility="{Binding TemStatusValidacao, Converter={StaticResource BoolToVis}}"/>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Telefone" Foreground="{DynamicResource TextSecondaryColor}" FontSize="12" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding Telefone, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Perfil" Foreground="{DynamicResource TextSecondaryColor}" FontSize="12" Margin="0,0,0,4"/>
+                        <ComboBox SelectedValuePath="Tag"
+                                  SelectedValue="{Binding Papel, Mode=TwoWay}"
+                                  Padding="10,9">
+                            <ComboBoxItem Content="Usuário e Vendedor" Tag="ambos"/>
+                            <ComboBoxItem Content="Apenas Usuário" Tag="user"/>
+                            <ComboBoxItem Content="Apenas Vendedor" Tag="vendedor"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Endereço" Foreground="{DynamicResource TextSecondaryColor}" FontSize="12" Margin="0,0,0,4"/>
+                <Border Background="{DynamicResource InputBgColor}"
+                        BorderBrush="{DynamicResource BorderColor}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="10,8"
+                        Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding EnderecoResumo}"
+                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0"/>
+                        <Button Grid.Column="1"
+                                Content="📍 Informar"
+                                Style="{DynamicResource SecondaryButtonStyle}"
+                                Padding="10,6"
+                                FontSize="12"
+                                Command="{Binding AbrirEnderecoCommand}"/>
+                    </Grid>
+                </Border>
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="PIN (4-6 dígitos)" Foreground="{DynamicResource TextSecondaryColor}" FontSize="12" Margin="0,0,0,4"/>
+                        <PasswordBox x:Name="TxtPin" MaxLength="6" PasswordChanged="TxtPin_PasswordChanged"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Confirmar PIN" Foreground="{DynamicResource TextSecondaryColor}" FontSize="12" Margin="0,0,0,4"/>
+                        <PasswordBox x:Name="TxtPin2" MaxLength="6" PasswordChanged="TxtPin2_PasswordChanged" KeyDown="TxtPin2_KeyDown"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="{Binding Erro}"
+                           Foreground="{DynamicResource DangerColor}"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,10"
+                           Visibility="{Binding TemErro, Converter={StaticResource BoolToVis}}"/>
+
+                <Button Content="Criar conta"
+                        Style="{DynamicResource PrimaryButtonStyle}"
+                        Command="{Binding CadastrarCommand}"
+                        Margin="0,2,0,8"/>
+
+                <Button Content="Já tenho conta (Entrar)"
+                        Style="{DynamicResource SecondaryButtonStyle}"
+                        Command="{Binding VoltarLoginCommand}"/>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

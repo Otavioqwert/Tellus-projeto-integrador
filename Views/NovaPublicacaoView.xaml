@@ -1,0 +1,118 @@
+<UserControl x:Class="Tellus.Desktop.Views.NovaPublicacaoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="24">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="720" HorizontalAlignment="Left">
+
+                <TextBlock Text="{Binding TituloJanela}"
+                           Foreground="{DynamicResource TextPrimaryColor}"
+                           FontSize="22" FontWeight="Bold"
+                           Margin="0,0,0,20"/>
+
+                <!-- Tipo -->
+                <TextBlock Text="Tipo de publicação"
+                           Foreground="{DynamicResource TextSecondaryColor}"
+                           FontSize="12" Margin="0,0,0,6"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                    <Button Content="🔎 Ordem (o que preciso)"
+                            Style="{DynamicResource PrimaryButtonStyle}"
+                            Padding="16,10" Margin="0,0,8,0"
+                            Command="{Binding MarcarOrdemCommand}"/>
+                    <Button Content="🛠️ Serviço (o que ofereço)"
+                            Style="{DynamicResource PrimaryButtonStyle}"
+                            Padding="16,10"
+                            Command="{Binding MarcarServicoCommand}"/>
+                </StackPanel>
+
+                <!-- Título -->
+                <TextBlock Text="Título"
+                           Foreground="{DynamicResource TextSecondaryColor}"
+                           FontSize="12" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding Titulo, UpdateSourceTrigger=PropertyChanged}"
+                         Margin="0,0,0,16"/>
+
+                <!-- Descrição -->
+                <TextBlock Text="Descrição"
+                           Foreground="{DynamicResource TextSecondaryColor}"
+                           FontSize="12" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding Descricao, UpdateSourceTrigger=PropertyChanged}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinHeight="100"
+                         VerticalContentAlignment="Top"
+                         Margin="0,0,0,16"/>
+
+                <!-- Categoria -->
+                <TextBlock Text="Categoria"
+                           Foreground="{DynamicResource TextSecondaryColor}"
+                           FontSize="12" Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding Categorias}"
+                          SelectedItem="{Binding CategoriaSelecionada}"
+                          DisplayMemberPath="Nome"
+                          Margin="0,0,0,16"
+                          Padding="10,8"/>
+
+                <!-- Cidade + CEP -->
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Cidade"
+                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                   FontSize="12" Margin="0,0,0,6"/>
+                        <TextBox Text="{Binding Cidade, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="CEP"
+                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                   FontSize="12" Margin="0,0,0,6"/>
+                        <TextBox Text="{Binding Cep, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Prazo + Preço -->
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Prazo (opcional)"
+                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                   FontSize="12" Margin="0,0,0,6"/>
+                        <DatePicker SelectedDate="{Binding Prazo}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Preço sugerido (opcional)"
+                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                   FontSize="12" Margin="0,0,0,6"/>
+                        <TextBox Text="{Binding PrecoTexto, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Erro -->
+                <Border Background="#33E53935"
+                        CornerRadius="6"
+                        Padding="12"
+                        Margin="0,0,0,12"
+                        Visibility="{Binding TemErro, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding Erro}"
+                               Foreground="{DynamicResource DangerColor}"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Salvar -->
+                <Button Content="📢 Publicar"
+                        Style="{DynamicResource PrimaryButtonStyle}"
+                        Padding="20,12" FontSize="14"
+                        HorizontalAlignment="Left"
+                        Command="{Binding SalvarCommand}"/>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
